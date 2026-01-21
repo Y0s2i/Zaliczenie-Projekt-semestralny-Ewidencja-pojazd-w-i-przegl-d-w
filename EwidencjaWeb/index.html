@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ewidencja Pojazdów - Bootstrap 5</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        #alertSukces { display: none; }
+    </style>
+</head>
+<body class="bg-light">
+
+    <div class="container mt-5">
+        <h1 class="text-center mb-4">🚗 Ewidencja Pojazdów (Web)</h1>
+
+        <div id="alertSukces" class="alert alert-success alert-dismissible fade show" role="alert">
+            Pojazd został dodany pomyślnie!
+            <button type="button" class="btn-close" onclick="zamknijAlert()"></button>
+        </div>
+
+        <button type="button" class="btn btn-primary mb-3 shadow" data-bs-toggle="modal" data-bs-target="#modalPojazd">
+            + Dodaj Nowy Pojazd
+        </button>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Nr Rejestracyjny</th>
+                                <th>Marka</th>
+                                <th>Model</th>
+                                <th>Rok Produkcji</th>
+                                <th>Właściciel</th> <th>Akcje</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaPojazdow">
+                            <tr>
+                                <td>KR 12345</td>
+                                <td>Toyota</td>
+                                <td>Yaris</td>
+                                <td>2018</td>
+                                <td>Jan Kowalski</td> <td>
+                                    <button class="btn btn-danger btn-sm" onclick="usunWiersz(this)">Usuń</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalPojazd" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Dodawanie Pojazdu</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    
+                    <form id="formularzPojazdu" class="needs-validation" novalidate>
+                        
+                        <div class="mb-3">
+                            <label for="nrRej" class="form-label">Numer Rejestracyjny</label>
+                            <input type="text" class="form-control" id="nrRej" placeholder="np. KR 12345" required minlength="3">
+                            <div class="invalid-feedback">Minimum 3 znaki!</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="marka" class="form-label">Marka</label>
+                            <input type="text" class="form-control" id="marka" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="model" class="form-label">Model</label>
+                            <input type="text" class="form-control" id="model" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="rok" class="form-label">Rok Produkcji</label>
+                            <input type="number" class="form-control" id="rok" required min="1900" max="2025">
+                            <div class="invalid-feedback">Rok 1900-2025.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="wlasciciel" class="form-label">Właściciel</label>
+                            <input type="text" class="form-control" id="wlasciciel" required>
+                            <div class="invalid-feedback">Podaj nazwisko właściciela.</div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">Zapisz Pojazd</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const formularz = document.getElementById('formularzPojazdu');
+        const tabelaBody = document.getElementById('tabelaPojazdow');
+        const alertBox = document.getElementById('alertSukces');
+        const modalElement = document.getElementById('modalPojazd');
+        const bootstrapModal = new bootstrap.Modal(modalElement);
+
+        formularz.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            if (!formularz.checkValidity()) {
+                event.stopPropagation();
+                formularz.classList.add('was-validated');
+                return;
+            }
+
+            // Pobieramy dane (razem z nowym właścicielem)
+            const nr = document.getElementById('nrRej').value;
+            const marka = document.getElementById('marka').value;
+            const model = document.getElementById('model').value;
+            const rok = document.getElementById('rok').value;
+            const wlasciciel = document.getElementById('wlasciciel').value; // NOWE
+
+            // Tworzymy wiersz
+            const nowyWiersz = document.createElement('tr');
+            nowyWiersz.innerHTML = `
+                <td><strong>${nr.toUpperCase()}</strong></td>
+                <td>${marka}</td>
+                <td>${model}</td>
+                <td>${rok}</td>
+                <td>${wlasciciel}</td> <td>
+                    <button class="btn btn-danger btn-sm" onclick="usunWiersz(this)">Usuń</button>
+                </td>
+            `;
+
+            tabelaBody.appendChild(nowyWiersz);
+
+            bootstrapModal.hide();
+            formularz.reset();
+            formularz.classList.remove('was-validated');
+            
+            alertBox.style.display = 'block';
+            setTimeout(() => { alertBox.style.display = 'none'; }, 3000);
+        });
+
+        function usunWiersz(przycisk) {
+            if (confirm("Czy na pewno chcesz usunąć ten pojazd?")) {
+                przycisk.closest('tr').remove();
+            }
+        }
+
+        function zamknijAlert() {
+            alertBox.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
